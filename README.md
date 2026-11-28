@@ -88,3 +88,11 @@ MIT
 ## Credits
 
 Powered by Pollinations AI
+
+## Hosting
+
+The production site is [`virtual-makeup.pollinations.app`](https://virtual-makeup.pollinations.app/). GitHub Actions builds the `production` branch and publishes `dist` through Pollinations Sites.
+
+Visitors connect their own Pollinations accounts. For registered App Key attribution, set the public `VITE_POLLINATIONS_APP_KEY` at build time and register the exact callback URL `https://virtual-makeup.pollinations.app/` in Enter.
+
+Originally contributed by [@anmolsah](https://github.com/anmolsah) in [pollinations/pollinations#4442](https://github.com/pollinations/pollinations/pull/4442).

@@ -1,3 +1,4 @@
+import { useAuth } from "@pollinations/sdk/react";
 import {
     Camera,
     Download,
@@ -10,10 +11,8 @@ import {
     Wand2,
     Zap,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
-const APP_KEY = "pk_pollinations_virtual_makeup";
-const POLLINATIONS_AUTH_URL = "https://enter.pollinations.ai/authorize";
 const POLLINATIONS_MEDIA_API = "https://media.pollinations.ai/upload";
 const POLLINATIONS_IMAGE_API = "https://gen.pollinations.ai/image";
 
@@ -59,44 +58,9 @@ function App() {
     const [imageLoaded, setImageLoaded] = useState(false);
     const [uploadedFile, setUploadedFile] = useState(null);
     const [errorMessage, setErrorMessage] = useState("");
-    const [apiKey, setApiKey] = useState(null);
+    const { apiKey, error: authError, isHydrated, login: handleAuthenticate, logout: handleLogout } = useAuth();
     const isAuthenticated = Boolean(apiKey);
     const fileInputRef = useRef(null);
-
-    useEffect(() => {
-        const fragmentParams = new URLSearchParams(
-            window.location.hash.slice(1),
-        );
-        const keyFromUrl = fragmentParams.get("api_key");
-
-        if (keyFromUrl) {
-            sessionStorage.setItem("pollinations_api_key", keyFromUrl);
-            setApiKey(keyFromUrl);
-            window.history.replaceState(
-                {},
-                document.title,
-                window.location.pathname,
-            );
-        } else {
-            const savedKey = sessionStorage.getItem("pollinations_api_key");
-            if (savedKey) {
-                setApiKey(savedKey);
-            }
-        }
-    }, []);
-
-    const handleAuthenticate = () => {
-        const params = new URLSearchParams({
-            redirect_url: window.location.href,
-            app_key: APP_KEY,
-        });
-        window.location.href = `${POLLINATIONS_AUTH_URL}?${params}`;
-    };
-
-    const handleLogout = () => {
-        sessionStorage.removeItem("pollinations_api_key");
-        setApiKey(null);
-    };
 
     const handleImageUpload = (event) => {
         const file = event.target.files?.[0];
@@ -157,7 +121,7 @@ function App() {
 
             const randomSeed = Math.floor(Math.random() * 1000000);
 
-            const apiUrl = `${POLLINATIONS_IMAGE_API}/prompt/${encodedPrompt}?model=nanobanana&image=${encodedImageURL}&referrer=virtualmakeuptryon&width=1024&height=1024&nologo=true&enhance=true&seed=${randomSeed}`;
+            const apiUrl = `${POLLINATIONS_IMAGE_API}/${encodedPrompt}?model=nanobanana&image=${encodedImageURL}&referrer=virtualmakeuptryon&width=1024&height=1024&nologo=true&enhance=true&seed=${randomSeed}`;
 
             const response = await fetch(apiUrl, {
                 headers: {
@@ -259,6 +223,7 @@ function App() {
                             </div>
                         </div>
                         <div className="flex items-center gap-3">
+                            {authError && <p role="alert">{authError.message}</p>}
                             {isAuthenticated ? (
                                 <div className="flex items-center gap-2">
                                     <span className="text-sm text-emerald-400 font-medium">
@@ -278,11 +243,12 @@ function App() {
                             ) : (
                                 <button
                                     type="button"
-                                    onClick={handleAuthenticate}
+                                    disabled={!isHydrated}
+                                    onClick={() => handleAuthenticate()}
                                     className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-cyan-500 to-emerald-500 text-white rounded-xl font-semibold shadow-lg shadow-cyan-500/25 hover:shadow-xl hover:shadow-cyan-500/40 transition-all"
                                 >
                                     <LogIn className="w-4 h-4" />
-                                    <span className="font-medium">Login</span>
+                                    <span className="font-medium">Connect Pollinations</span>
                                 </button>
                             )}
                             {uploadedImage && (
