@@ -130,7 +130,8 @@ function App() {
             });
 
             if (!response.ok) {
-                throw new Error("Failed to generate makeup image");
+                const failure = await response.json().catch(() => null);
+                throw new Error(failure?.error?.message ?? "Failed to generate makeup image");
             }
 
             const blob = await response.blob();
